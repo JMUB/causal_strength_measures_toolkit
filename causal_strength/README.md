@@ -162,6 +162,36 @@ Raw sample matrices are expected in `(variables, samples)` form; empirical
 estimators accept an optional `numpy.random.Generator` (`rng=`) so results are
 reproducible and no global random state is touched.
 
+## Development Notes: How This Port Was Built
+
+This port was produced in three phases, with one AI coding agent responsible
+for each. The phases ran inside **Cline**, the VS Code coding-agent
+extension, using the
+[DeepSeek-V4-Flash-0731](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731) (access: 15.12.26) 
+model, which is hosted on the Chat AI infrastructure of the Gesellschaft
+für wissenschaftliche Datenverarbeitung mbH Göttingen (GWDG), accessed via GWDG Chat AI (https://academiccloud.de). Each
+agent worked from an explicit instruction prompt saved in the
+repository's `prompts/` directory (at the repository root, alongside this
+`causal_strength/` folder), so the workflow is reproducible:
+
+1. **Review agent** (`prompts/01_matlab_code_review.md`) — audited the MATLAB
+   sources against the paper, inventoried the live call graph, separated the
+   code that matters from the dead code, and fixed the ported scope. Its report
+   is the authoritative description of what was ported
+   (`docs/01_matlab_code_review.md`).
+2. **Implementation agent** (`prompts/02_python_implementation.md`) — translated
+   the reviewed subset into the Python package, the two experiment drivers, the
+   test suite and this documentation.
+3. **Audit agent** (`prompts/03_python_code_review.md`) — reviewed the Python
+   port against the MATLAB original and the paper; its findings drove the
+   numerical fixes applied afterwards (for example, the axis bug in the k-NN
+   estimator `D`, and the RNG-dependence of the estimated (`*`) points
+   documented above).
+
+The human author directed each phase, reviewed every agent's output and signed
+off on the result; the passing test suite and the regenerated figures in
+`experiments/figures/` reflect that accepted state.
+
 ## Citation
 
 If you use this code, please cite the original paper:
@@ -177,6 +207,21 @@ If you use this code, please cite the original paper:
   pages   = {2324--2358},
   year    = {2013},
   doi     = {10.1214/13-AOS1145}
+}
+```
+
+and plase cite this repository:
+
+```bibtex
+@software{causalstrength2026,
+  author       = {Maldonado},
+  title        = {Causal Strength Measures: A Python Port of the MATLAB Code},
+  year         = {2026},
+  version      = {0.1.0},
+  url          = {https://gitlab.informatik.uni-bremen.de/s_xczedc/2026_portafolio_causal_strength_measures_v0},
+  note         = {Python port reproducing Figures 8 and 10 of Janzing et al.,
+                  Quantifying causal influences, The Annals of Statistics,
+                  41(5):2324--2358, 2013}
 }
 ```
 

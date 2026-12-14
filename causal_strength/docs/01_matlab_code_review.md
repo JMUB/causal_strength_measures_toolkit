@@ -11,6 +11,10 @@ Sections: 1) inventory, 2) call graph, 3) data flow per experiment, 4) core math
 
 ---
 
+> **Note on source availability.** The original MATLAB code (`matlab_code/`)
+> is not included in this repository. Paths of the form `matlab_code/...`
+> below refer to that external source tree and are cited for provenance only.
+
 ## 1. File and Function Inventory
 
 All paths are relative to `matlab_code/` (drop the `.svn` entries). `matlab_code/startup.m` only does `addpath` and is not part of the analysis. 21 `.m` files with functions:
