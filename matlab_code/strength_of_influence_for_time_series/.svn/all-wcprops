@@ -1,0 +1,29 @@
+K 25
+svn:wc:ra_dav:version-url
+V 110
+/nonlinngam/!svn/ver/3956/drafts/Causal_Strength/Code_for_putting_online/strength_of_influence_for_time_series
+END
+compute_strength_in_time_series.m
+K 25
+svn:wc:ra_dav:version-url
+V 144
+/nonlinngam/!svn/ver/3956/drafts/Causal_Strength/Code_for_putting_online/strength_of_influence_for_time_series/compute_strength_in_time_series.m
+END
+est_Cov_time_series.m
+K 25
+svn:wc:ra_dav:version-url
+V 132
+/nonlinngam/!svn/ver/3956/drafts/Causal_Strength/Code_for_putting_online/strength_of_influence_for_time_series/est_Cov_time_series.m
+END
+strength_in_time_series.m
+K 25
+svn:wc:ra_dav:version-url
+V 136
+/nonlinngam/!svn/ver/4002/drafts/Causal_Strength/Code_for_putting_online/strength_of_influence_for_time_series/strength_in_time_series.m
+END
+Cov_time_series.m
+K 25
+svn:wc:ra_dav:version-url
+V 128
+/nonlinngam/!svn/ver/3956/drafts/Causal_Strength/Code_for_putting_online/strength_of_influence_for_time_series/Cov_time_series.m
+END
