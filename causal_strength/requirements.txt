@@ -1,0 +1,7 @@
+# Runtime dependencies (imported by the package and the experiment scripts)
+numpy>=1.23
+scipy>=1.9
+matplotlib>=3.6
+
+# Test dependency (imported by the unit tests)
+pytest>=7.0
