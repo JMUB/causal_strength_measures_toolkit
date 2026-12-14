@@ -47,7 +47,12 @@ __all__ = [
 
 
 def _resolve_rng(rng):
-    """Return ``rng`` or a fresh default generator (no global state)."""
+    """Return ``rng`` or a fresh default generator (no global state).
+
+    Passing ``rng=None`` yields an *unseeded* generator, so results are
+    not reproducible; callers that need reproducibility should pass an
+    explicit ``numpy.random.Generator``.
+    """
     if rng is None:
         return np.random.default_rng()
     return rng
@@ -142,6 +147,9 @@ def D(X, X_S):
       ratio as ``log(1) = 0`` so the estimator does not raise (the
       ``0 * log(0) = 0`` guard, review §6).  A zero radius with a
       positive cross distance keeps contributing ``+inf``.
+    * The k-NN relative-entropy estimate is only *asymptotically* non-
+      negative: for two nearly identical clouds it can return small
+      negative values (see README, "Reading a negative estimate").
     """
     X = np.asarray(X, dtype=float)
     X_S = np.asarray(X_S, dtype=float)
@@ -156,13 +164,15 @@ def D(X, X_S):
     d = euclid_dist(X)           # within-set distances of X (m_A x m_A)
     d_S = euclid_dist_S(X, X_S)  # cross distances X -> X_S (m_A x m_S)
 
-    # sort each column ascending; the first within-set entry is the zero
-    # self-distance, so r is the k-th nearest *other* column (index k+1
-    # in 1-based MATLAB -> index k in 0-based slicing)
-    d_sort = np.sort(d, axis=0)
-    d_S_sort = np.sort(d_S, axis=0)
-    r = d_sort[k, :]          # D.m: d_sort(:,k+1)'
-    s = d_S_sort[k - 1, :]    # D.m: d_S_sort(:,k)'
+    # Sort each ROW ascending.  MATLAB `sort(d')'` / `sort(d_S')'` sorts
+    # along the second dimension (one row per sample), see D.m:17-18.
+    # r[i] is the k-th nearest *other* column of X (index k+1 1-based ->
+    # index k 0-based); s[i] is the k-th nearest column of X_S (index k
+    # 1-based -> k-1 0-based).  r and s are both length m_A.
+    d_sort = np.sort(d, axis=1)       # symmetric, so row == column sort
+    d_S_sort = np.sort(d_S, axis=1)   # per X column, sort distances to X_S
+    r = d_sort[:, k]          # D.m: d_sort(:,k+1)'
+    s = d_S_sort[:, k - 1]    # D.m: d_S_sort(:,k)'
 
     # Guard 0/0 (duplicate columns): contribution is log(1) = 0, i.e.
     # MATLAB's 0*log(0)=0 convention (review §6 edge cases). r == 0 with
@@ -205,9 +215,18 @@ def Dcov(Sigma, Sigma_S):
     num_variables = Sigma.shape[0]
     # MatLab: 0.5*(trace(inv(Sigma_S)*Sigma) - reallog(det(Sigma)/
     # det(Sigma_S)) - num_variables)
-    with np.errstate(divide="ignore", invalid="ignore"):
+    # MATLAB inv() of a *singular* Sigma_S returns +Inf entries, so the
+    # relative entropy diverges (review §6: never early-stabilise).  Mirror
+    # that instead of letting numpy raise LinAlgError.
+    det_S = np.linalg.det(Sigma_S)
+    if det_S == 0.0 or not np.isfinite(det_S):
+        return float("inf")
+    try:
         trace_term = np.trace(np.linalg.solve(Sigma_S, Sigma))
-        log_det_term = np.log(np.linalg.det(Sigma) / np.linalg.det(Sigma_S))
+    except np.linalg.LinAlgError:
+        return float("inf")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        log_det_term = np.log(np.linalg.det(Sigma) / det_S)
     distance = 0.5 * (trace_term - log_det_term - num_variables)
     return float(distance)
 
@@ -368,8 +387,15 @@ def compute_strength_set_of_arrows(Sigma_X, A, edges):
 
     # Sigma_X_S = inv(I - A_ext) · Sigma_E_ext · inv(I - A_ext)'
     # A_ext is dominated by a strictly-lower-triangular A_CS in the
-    # experiments, so I - A_ext is lower triangular.
+    # experiments, so I - A_ext is lower triangular.  solve_triangular
+    # would silently ignore any upper-triangular entries, so we assert the
+    # structure instead of returning wrong numbers for a general A.
     lower = np.eye(n) - A_ext
+    if not np.allclose(np.triu(lower, 1), 0.0):
+        raise ValueError(
+            "compute_strength_set_of_arrows expects I - A_ext to be lower "
+            "triangular (topologically ordered structure matrix)."
+        )
     Y = solve_triangular(lower, Sigma_E_ext, lower=True)
     # Sigma_X_S is symmetric; (I-L)^{-1} Σ (I-L)^{-T} = L^{-1}Σ L^{-T}
     Sigma_X_S = solve_triangular(lower, Y.T, lower=True).T
@@ -415,6 +441,10 @@ def strength_set_of_arrows(X, A, edges, rng=None):
     * ``X_given`` for the modified model is taken from ``X_B`` (Matlab
       line 115 uses ``X_B(1:n_given,:)``, not the commented ``X_A``).
     * Sample splitting: ``sample_size_A = fix(sample_size/2)``.
+    * Because ``D`` is only asymptotically non-negative, ``c`` can be
+      slightly negative when the true strength is near zero (weak/absent
+      influence); read such values as "no detectable influence", not as a
+      negative strength (see README, "Reading a negative estimate").
     """
     rng = _resolve_rng(rng)
     X = np.asarray(X, dtype=float)
@@ -604,6 +634,15 @@ def cov_time_series(B, Sigma_E):
     Returns
     -------
     Sigma_X : ndarray, shape (d·(q+1), d·(q+1))
+
+    Notes
+    -----
+    * The construction mirrors the MATLAB ``Cov_time_series.m`` exactly.
+      It is validated (and used by Figure 10) for AR order ``q = 1``; for
+      ``q >= 2`` the ``F`` matrix built below does not reproduce the AR
+      shift, so the returned covariance is not the true stationary one.
+      Both behaviours are inherited from the MATLAB original, which the
+      paper only exercises with ``q = 1``.
     """
     B = np.asarray(B, dtype=float)
     Sigma_E = np.asarray(Sigma_E, dtype=float)
@@ -618,7 +657,10 @@ def cov_time_series(B, Sigma_E):
         G[:, :, i - 1] = B[:, (i - 1) * d : i * d]
     p = [q - 1 - j for j in range(q)]          # 0-based reversed block order
     G_reflect = G[:, :, p]                     # G(:,:,q), ..., G(:,:,1)
-    B_reflect = G_reflect.reshape(d, d * q)    # [B_q ... B_1]
+    # MATLAB reshape(G,d,d*q) is column-major, i.e. it stacks the d x d
+    # slices horizontally as [B_q | B_{q-1} | ... | B_1].  A plain C-order
+    # reshape would interleave the blocks differently for d > 1, q > 1.
+    B_reflect = np.hstack([G_reflect[:, :, k] for k in range(q)])
 
     F = np.zeros((l, l))
     for i in range(0, q):                      # Matlab i = 0..q-1

@@ -5,8 +5,9 @@ for Figure 8 and Figure 10 of Janzing et al. (2013).  Where a hand
 calculation is possible (Gaussian closed forms, the scalar AR(1)
 stationary covariance, the noisy-copy growth ``m*log(2)``) the exact
 value is asserted; the empirical k-NN estimators are checked against
-loose, reproducible bands together with the numerical edge cases called
-out in ``docs/01_matlab_code_review.md`` §6.
+exact hand calculations where feasible and reproducible bands otherwise,
+together with the numerical edge cases from
+``docs/01_matlab_code_review.md`` §6.
 
 The scripts/tests import the package from the local ``causal_strength/``
 directory (no installation), mirroring the experiment drivers.
@@ -126,6 +127,41 @@ def test_D_requires_enough_samples():
         D(np.zeros((2, 1)), np.zeros((2, 10)))
 
 
+def test_D_hand_computed_1d():
+    """Hard-coded 1-D case with unequal sample counts (m_A != m_S).
+
+    Regression test for the ``D`` row/column-sort bug: MATLAB
+    ``sort(d_S')'`` sorts every row of the cross-distance matrix, so the
+    k-th nearest ``X_S`` neighbour is taken *per X column* (D.m:18,32).
+    Here m_A = 4 (k = 2) and m_S = 3, so the buggy per-column variant also
+    crashes with a shape mismatch instead of returning a value.
+    """
+    X = np.array([[0.0, 1.0, 2.0, 3.0]])
+    X_S = np.array([[0.0, 10.0, 20.0]])
+    # r = [2, 1, 1, 2]; s = [10, 9, 8, 7]; dim/m_A = 1/4; log(m_S/(m_A-1)) = 0
+    expected = 0.25 * (
+        np.log(5.0) + np.log(9.0) + np.log(8.0) + np.log(3.5)
+    ) + np.log(1.0)
+    assert D(X, X_S) == pytest.approx(expected, rel=1e-12)
+
+
+def test_D_unequal_sample_counts_is_finite():
+    """``D`` must accept clouds of different sizes without raising."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(2, 500))
+    X_S = rng.normal(size=(2, 400))
+    assert np.isfinite(D(X, X_S))
+
+
+def test_D_matches_gaussian_kl():
+    """For zero-mean Gaussians, k-NN ``D`` approximates ``Dcov`` of the
+    covariances (KL between N(0, Sigma) and N(0, 2 Sigma))."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(2, 4000))
+    X_S = rng.normal(size=(2, 4000)) * np.sqrt(2.0)
+    assert D(X, X_S) == pytest.approx(Dcov(np.eye(2), 2.0 * np.eye(2)), abs=0.1)
+
+
 # ---------------------------------------------------------------------------
 # Dcov (Gaussian relative entropy)
 # ---------------------------------------------------------------------------
@@ -149,6 +185,15 @@ def test_Dcov_scalar_closed_form():
 def test_Dcov_diverges_as_target_shrinks():
     """As det(Σ_S) -> 0 the relative entropy grows without bound."""
     assert Dcov(np.array([[1.0]]), np.array([[1e-3]])) > 100.0
+
+
+def test_Dcov_deterministic_channel_is_infinite():
+    """A deterministic (zero-variance) target is the theoretical maximum.
+
+    MATLAB's ``inv`` of a singular Σ_S returns ``Inf``, so the divergence
+    is ``+inf`` rather than a raised ``LinAlgError`` (review §6).
+    """
+    assert np.isinf(Dcov(np.array([[1.0]]), np.array([[0.0]])))
 
 
 # ---------------------------------------------------------------------------
@@ -233,13 +278,17 @@ def test_strength_set_of_arrows_independent_is_small():
 
 
 def test_strength_set_of_arrows_tracks_closed_form():
-    """For a = 1 the estimate lands in a wide band around 0.5*log(2)."""
+    """For a = 1 the estimate lands near 0.5*log(2) ≈ 0.347.
+
+    The faithful (row-sorted) estimator gives ≈ 0.293 here; the band is
+    tight enough to reject the old column-sorted ``D`` (≈ 0.480).
+    """
     rng = np.random.default_rng(0)
     A, _ = _bivariate_model(1.0)
     E = rng.normal(size=(2, 2000))
     X = generate_X_from_noise(A, E)
     c = strength_set_of_arrows(X, A, [[1, 2]], rng=np.random.default_rng(1))
-    assert 0.2 < c < 0.8
+    assert 0.25 < c < 0.40
 
 
 def test_strength_set_of_arrows_rejects_target_given_variable():

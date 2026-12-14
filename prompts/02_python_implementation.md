@@ -1,7 +1,7 @@
 ## Context
 
 You are porting a Matlab implementation of **causal strength measures** into Python.
-The basis for this port is a completed **code review report** (`docs/01_matlab_code_review.md`)
+The basis for this port is a completed **code review report** (`causal_strength/docs/01_matlab_code_review.md`)
 that has already identified:
 
 - which Matlab functions are needed and which are dead code,

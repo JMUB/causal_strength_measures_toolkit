@@ -1,7 +1,7 @@
 """Experiment 2 -- reproduce Figure 10 of Janzing et al. (2013).
 
 Figure 10 shows estimated (``*``) and computed (``+``) causal strength
-``C_{X -> Y}`` in the 2-dimensional noisy-copy AR(1) model
+``C_{X -> Y_t}`` in the 2-dimensional noisy-copy AR(1) model
 
     [X_t]   [   0        sqrt(1-eps^2) ] [X_{t-1}]   [E^X_t]
     [Y_t] = [ sqrt(1-eps^2)     0     ] [Y_{t-1}] + [E^Y_t],
@@ -51,7 +51,7 @@ CL = 10                # correlation length for building i.i.d.-like blocks
 NDISC = 1000           # arsim spin-up steps discarded before keeping T
 W_OFFSET = np.zeros(DIM)         # intercept (zero-mean process)
 T_VALUES = {"left": 5000, "right": 50000}   # time-series lengths per panel
-SEED = 43               # fixed seed for reproducible figures (review §7.3)
+SEED = 84               # fixed seed for reproducible figures (review §7.3)
 
 
 def run_experiment2(T, rng):
@@ -94,7 +94,7 @@ def main():
         ax.plot(m_grid, c_th, "+", label="theoretical ($c_{th}$)")
         ax.set_title(f"time-series length T = {T}")
         ax.set_xlabel("$m$  ($\\varepsilon = 2^{-m}$)")
-        ax.set_ylabel("$C_{1\\rightarrow2}$")
+        ax.set_ylabel("$C_{X \\rightarrow Y_{t}}$")
         ax.grid(True, alpha=0.3)
     axes[0].legend()
     fig.suptitle(

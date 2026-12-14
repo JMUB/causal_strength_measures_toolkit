@@ -67,6 +67,21 @@ c_est = strength_set_of_arrows(X, A, [[1, 2]], rng=rng)
 print(c_est)               # a noisy estimate of the closed form above
 ```
 
+### Reading a negative estimate
+
+Strength is a Kullback–Leibler divergence and is therefore theoretically
+non-negative, but the **Pérez-Cruz k-NN estimator is only asymptotically
+non-negative**. At finite sample size it carries a non-vanishing standard
+deviation, so when the true strength is very small the estimate can come out
+slightly negative. For example, in Figure 8 at `a = 0.1` or `a = 0.2` the
+closed form `0.5*log(1 + a^2)` is only about `0.005`–`0.02`, while a single
+2000-sample estimate has a spread of roughly `±0.013`, so `c_est` sometimes
+lands a few thousandths below zero. Averaging over many independent datasets
+recovers the non-negative closed form; a single such value should be read as
+"statistically indistinguishable from zero", not as evidence of a negative
+influence. This behaviour is inherent to the k-NN estimator and is present in
+the MATLAB original as well.
+
 ## Reproducing the Experiments
 
 All commands below are run from the `causal_strength/` project directory.
@@ -85,6 +100,20 @@ Each script prints a short summary to stdout and saves its figure at 300 dpi; it
 does **not** open a window (`matplotlib` uses the `Agg` backend). A fixed random
 seed makes the output reproducible.
 
+Note that only the **theoretical** curve is deterministic: it is a closed form
+evaluated on the model covariance, so it matches the paper's computed (`+`)
+values exactly. The **estimated** (`*`) points, however, depend on the random
+generator — both the sampled data and the estimator's internal random
+permutations — so a different seed (or a different RNG implementation, such as
+MATLAB's) produces different point values, including the occasional
+slightly-negative estimate near `a = 0` where the true strength is tiny (see
+*Reading a negative estimate* above). **A 1-to-1 reproduction of the paper's
+Figure 8 / Figure 10 point values is therefore not possible**: the fixed seed
+here only makes *this* Python output self-consistent and repeatable, not
+identical to the original MATLAB figures. What the scripts reproduce is the
+estimator and the qualitative shape of the curves, not the exact sample
+realization.
+
 * **Figure 8** shows the estimated (`*`) and theoretical (`+`) causal strength of
   `X1 -> X2` for `X2 = a*X1 + E` as `a = 0.1, ..., 1.0`, at total sample sizes
   1000 and 2000. The theoretical curve is `0.5*log(1 + a^2)`.
@@ -100,11 +129,12 @@ seed makes the output reproducible.
 pytest tests/
 ```
 
-The suite (39 tests) checks the exact hand-calculable cases (Gaussian closed
-forms, the scalar AR(1) stationary covariance, the `m*log(2)` growth) and the
-numerical edge cases from the review (`0*log(0) = 0`, diverging relative
-entropy). Note: the first sections of `docs/01_matlab_code_review.md` are the
-authoritative description of the ported scope.
+The suite (43 tests) checks the exact hand-calculable cases (Gaussian closed
+forms, the scalar AR(1) stationary covariance, the `m*log(2)` growth, a
+hand-computed k-NN `D`) and the numerical edge cases from the review
+(`0*log(0) = 0`, diverging relative entropy). Note: the first sections of
+`docs/01_matlab_code_review.md` are the authoritative description of the
+ported scope.
 
 ## API Reference
 
@@ -120,7 +150,7 @@ validation helper through `causal_strength.distributions`. Edges are 1-indexed
 | `strength_set_of_arrows(X, A, edges, rng=None)` | samples, structure matrix, edge list | float | empirical strength of a set of arrows |
 | `compute_strength_in_time_series(Sigma_Y, B, pair)` | stacked covariance, AR matrix, `(cause, effect)` | float | theoretical time-series strength |
 | `strength_in_time_series(Y, B, pair, cl, rng=None)` | series `(d, T)`, AR matrix, pair, correlation length | float | empirical time-series strength |
-| `cov_time_series(B, Sigma_E)` | AR matrix, noise covariance | ndarray | stationary covariance of stacked blocks |
+| `cov_time_series(B, Sigma_E)` | AR matrix, noise covariance | ndarray | stationary covariance of stacked blocks (validated for AR order `q = 1`) |
 | `generate_X_from_noise(A, E, X_given=None)` | structure matrix, noise (and given data) | ndarray | solve `X = (I-A)^{-1}E` |
 | `modify_noise(E, X, A_S, rng=None)` | noise, data, deleted-edge matrix | ndarray | noise of the arrow-deleted model |
 | `arsim(w, A, C, n, ndisc=1000, rng=None)` | intercept, AR matrix, noise covariance, length | ndarray | simulate an AR(p) process |

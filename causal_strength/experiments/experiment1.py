@@ -51,11 +51,10 @@ EDGES = [[1, 2]]       # single edge X_1 -> X_2 whose strength is measured
 # Total sample sizes per panel; the estimator splits them in half internally
 # (paper caption: 1000 amounts to 500 samples in each part).
 SAMPLE_SIZES = {"left": 1000, "right": 2000}
-SEED = 43               # fixed seed for reproducible figures (review §7.3)
+SEED = 84               # fixed seed for reproducible figures (review §7.3)
 
 
 def run_experiment1(sample_size, rng):
-
     """Return (c_est, c_th) over A_VALUES for one total sample size.
 
     Mirrors the loop in ``main_comparison_two_variables.m`` (review §3):

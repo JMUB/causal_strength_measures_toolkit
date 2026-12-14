@@ -41,6 +41,12 @@ def validate_distribution(p, tol=1e-9):
     ------
     ValueError
         If any entry is negative or if ``abs(sum(p) - 1) > tol``.
+
+    Notes
+    -----
+    Convenience helper kept for the README quickstart and tests; it is
+    not required by Figure 8/Figure 10 and is not one of the review §7
+    ported measures.
     """
     p = np.asarray(p, dtype=float)
     if np.any(p < 0):
