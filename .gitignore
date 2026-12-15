@@ -7,3 +7,6 @@ dist/
 .pytest_cache/
 .ipynb_checkpoints/
 .vscode/
+arXiv-1203.6502v2/
+internal_development_docs/
+matlab_code/
