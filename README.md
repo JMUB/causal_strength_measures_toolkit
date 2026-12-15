@@ -24,7 +24,7 @@ with runnable scripts that regenerate the paper's two worked experiments.
 
 The ported measures follow the MATLAB *code* that produced the figures;
 wherever the paper prose and the code disagree, the code is the ground truth
-(differences are documented in `docs/01_matlab_code_review.md`).
+(differences are documented in `causal_strength/docs/01_matlab_code_review.md`).
 
 ## Installation
 
@@ -36,11 +36,13 @@ pip install -r requirements.txt
 ```
 
 The package is intentionally **not installable**: the scripts and tests import
-`causal_strength` directly from this directory, so run them from here.
+`causal_strength` directly from the `causal_strength/` directory, so run them
+from there.
 
 ## Quickstart
 
-Compute the Gaussian closed-form causal strength of a single edge
+Run from the `causal_strength/` project directory. Compute the Gaussian
+closed-form causal strength of a single edge
 `X1 -> X2` with `X2 = a*X1 + E`, `E ~ N(0, 1)`:
 
 ```python
@@ -129,6 +131,8 @@ realization.
 
 ## Running the Tests
 
+Run from the `causal_strength/` project directory:
+
 ```bash
 pytest tests/
 ```
@@ -137,7 +141,7 @@ The suite (43 tests) checks the exact hand-calculable cases (Gaussian closed
 forms, the scalar AR(1) stationary covariance, the `m*log(2)` growth, a
 hand-computed k-NN `D`) and the numerical edge cases from the review
 (`0*log(0) = 0`, diverging relative entropy). Note: the first sections of
-`docs/01_matlab_code_review.md` are the authoritative description of the
+`causal_strength/docs/01_matlab_code_review.md` are the authoritative description of the
 ported scope.
 
 ## API Reference
@@ -176,14 +180,14 @@ extension, using the
 the Gesellschaft für wissenschaftliche Datenverarbeitung mbH Göttingen
 (GWDG), accessed via GWDG Chat AI (https://academiccloud.de). Each agent
 worked from an explicit instruction prompt saved in the repository's
-`prompts/` directory (at the repository root, alongside this
+`prompts/` directory (at the repository root, alongside the
 `causal_strength/` folder), so the workflow is reproducible:
 
 1. **Review agent** (`prompts/01_matlab_code_review.md`) — audited the MATLAB
    sources against the paper, inventoried the live call graph, separated the
    code that matters from the dead code, and fixed the ported scope. Its report
    is the authoritative description of what was ported
-   (`docs/01_matlab_code_review.md`).
+   (`causal_strength/docs/01_matlab_code_review.md`).
 2. **Implementation agent** (`prompts/02_python_implementation.md`) — translated
    the reviewed subset into the Python package, the two experiment drivers, the
    test suite and this documentation.
@@ -195,7 +199,7 @@ worked from an explicit instruction prompt saved in the repository's
 
 The human author directed each phase, reviewed every agent's output and signed
 off on the result; the passing test suite and the regenerated figures in
-`experiments/figures/` reflect that accepted state.
+`causal_strength/experiments/figures/` reflect that accepted state.
 
 ## Citation
 
