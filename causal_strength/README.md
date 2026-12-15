@@ -1,10 +1,14 @@
 # Causal Strength Measures
 
-A compact, readable Python port of the MATLAB code accompanying Janzing,
-Balduzzi, Grosse-Wentrup and Schölkopf, *"Quantifying causal influences"*
-(Annals of Statistics, 2013; [arXiv:1203.6502](https://arxiv.org/abs/1203.6502)),
-restricted to what is needed to reproduce **Figure 8** and **Figure 10** of the
-paper.
+A Python toolkit for information-theoretic causal strength: Gaussian closed
+forms, k-NN estimators, and reproducible experiments.
+
+The initial implementation is a Python port of the MATLAB code accompanying
+Janzing, Balduzzi, Grosse-Wentrup and Schölkopf, *"Quantifying causal
+influences"* (Annals of Statistics, 2013;
+[arXiv:1203.6502](https://arxiv.org/abs/1203.6502)), and reproduces
+**Figure 8** and **Figure 10** of the paper; the library is being extended
+with additional measures.
 
 ## Overview
 
@@ -18,9 +22,9 @@ equation models — both the **Gaussian closed forms** (exact, given the model's
 covariance) and the **sample-based k-nearest-neighbour estimators** — together
 with runnable scripts that regenerate the paper's two worked experiments.
 
-The port follows the MATLAB *code* that produced the figures; wherever the paper
-prose and the code disagree, the code is the ground truth (differences are
-documented in `docs/01_matlab_code_review.md`).
+The ported measures follow the MATLAB *code* that produced the figures;
+wherever the paper prose and the code disagree, the code is the ground truth
+(differences are documented in `docs/01_matlab_code_review.md`).
 
 ## Installation
 
@@ -167,11 +171,12 @@ reproducible and no global random state is touched.
 This port was produced in three phases, with one AI coding agent responsible
 for each. The phases ran inside **Cline**, the VS Code coding-agent
 extension, using the
-[DeepSeek-V4-Flash-0731](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731) (access: 15.12.26) 
-model, which is hosted on the Chat AI infrastructure of the Gesellschaft
-für wissenschaftliche Datenverarbeitung mbH Göttingen (GWDG), accessed via GWDG Chat AI (https://academiccloud.de). Each
-agent worked from an explicit instruction prompt saved in the
-repository's `prompts/` directory (at the repository root, alongside this
+[DeepSeek-V4-Flash-0731](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731)
+(access: 15.12.26) model, which is hosted on the Chat AI infrastructure of
+the Gesellschaft für wissenschaftliche Datenverarbeitung mbH Göttingen
+(GWDG), accessed via GWDG Chat AI (https://academiccloud.de). Each agent
+worked from an explicit instruction prompt saved in the repository's
+`prompts/` directory (at the repository root, alongside this
 `causal_strength/` folder), so the workflow is reproducible:
 
 1. **Review agent** (`prompts/01_matlab_code_review.md`) — audited the MATLAB
@@ -210,12 +215,13 @@ If you use this code, please cite the original paper:
 }
 ```
 
-and plase cite this repository:
+and please cite this repository:
 
 ```bibtex
 @software{causalstrength2026,
   author       = {Maldonado},
-  title        = {Causal Strength Measures: A Python Port of the MATLAB Code},
+  title        = {Causal Strength Measures: A Python Toolkit for
+                  Information-Theoretic Causal Influence},
   year         = {2026},
   version      = {0.1.0},
   url          = {https://gitlab.informatik.uni-bremen.de/s_xczedc/2026_portafolio_causal_strength_measures_v0},
