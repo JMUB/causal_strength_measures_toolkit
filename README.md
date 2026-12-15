@@ -233,13 +233,13 @@ and please cite this repository:
 
 ```bibtex
 @software{causalstrength2026,
-  author       = {Maldonado},
+  author       = {Maldonado, Jaime},
   title        = {Causal Strength Measures: A Python Toolkit for
                   Information-Theoretic Causal Influence},
   year         = {2026},
   version      = {0.1.0},
-  url          = {https://gitlab.informatik.uni-bremen.de/s_xczedc/2026_portafolio_causal_strength_measures_v0},
-  note         = {Python port reproducing Figures 8 and 10 of Janzing et al.,
+  url          = {https://github.com/JMUB/causal_strength_measures_toolkit.git},
+  note         = {Python toolkit based on Janzing et al.,
                   Quantifying causal influences, The Annals of Statistics,
                   41(5):2324--2358, 2013}
 }
