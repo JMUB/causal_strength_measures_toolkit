@@ -129,6 +129,16 @@ realization.
   `eps = 2^-m`, i.e. it diverges as `eps -> 0`. Two time-series lengths are
   compared (T = 5,000 and T = 50,000).
 
+### Generated Figures
+
+*Experiment 1 (Figure 8)* — `causal_strength/experiments/figures/experiment1.png`
+
+![Experiment 1 (Figure 8)](causal_strength/experiments/figures/experiment1.png)
+
+*Experiment 2 (Figure 10)* — `causal_strength/experiments/figures/experiment2.png`
+
+![Experiment 2 (Figure 10)](causal_strength/experiments/figures/experiment2.png)
+
 ## Running the Tests
 
 Run from the `causal_strength/` project directory:
